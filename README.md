@@ -1,0 +1,19 @@
+# Matchbox
+
+Matchbox Lite is the first stage of the Matchbox academic system. The repository is prepared for a Supabase-hosted PostgreSQL database and future expansion into Matchbox Academic and Matchbox Records.
+
+## Repository layout
+
+- `src/` — application source
+- `tests/` — automated tests
+- `docs/` — architecture and decision records
+- `supabase/migrations/` — versioned PostgreSQL schema changes
+- `supabase/seed/` — development seed data
+
+## Local setup
+
+1. Copy `.env.example` to `.env.local`.
+2. Add the URL and anon key from the Supabase project settings.
+3. Never commit `.env.local` or a Supabase service-role key.
+
+Application framework and deployment platform will be selected during the Matchbox Lite implementation stage.
