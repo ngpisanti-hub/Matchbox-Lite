@@ -10,6 +10,15 @@ Matchbox Lite is the first stage of the Matchbox academic system. The repository
 - `supabase/migrations/` — versioned PostgreSQL schema changes
 - `supabase/seed/` — development seed data
 
+## Current stage
+
+Stage 0 product rules are locked. Stage 1 architecture and database schema artifacts are available in:
+
+- `docs/STAGE_1_ARCHITECTURE.md`
+- `docs/DATABASE_SCHEMA.md`
+- `supabase/migrations/202609080001_initial_matchbox_lite_schema.sql`
+- `tests/schema/STAGE_1_TEST_PLAN.md`
+
 ## Local setup
 
 1. Copy `.env.example` to `.env.local`.
