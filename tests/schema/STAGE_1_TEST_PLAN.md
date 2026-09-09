@@ -11,6 +11,7 @@ Run these tests against a disposable Supabase project before applying the migrat
 - One annual enrollment per student and academic year is enforced.
 - One course offering per semester, subject and section is enforced.
 - One score per assessment and course enrollment is enforced.
+- Only one academic year and one term per school can be `ACTIVE`.
 
 ## Authorization tests
 
@@ -20,11 +21,13 @@ Run these tests against a disposable Supabase project before applying the migrat
 - Teacher cannot edit master data, gradebook state, status history, or audit events directly.
 - An account holding both Admin and Teacher memberships receives both intended capabilities.
 - The final active Admin membership cannot be removed or deactivated.
+- Deactivating a Teacher membership immediately removes access to assigned offerings, enrollments, students and gradebook data.
 
 ## Score tests
 
 - Negative scores fail.
 - Scores greater than the assessment maximum fail.
+- Reducing an assessment maximum below an existing score fails.
 - Missing scores contribute zero.
 - Teacher-defined assessment maxima normalize correctly to 100.
 - Boundary values produce grades 0, 1, 1.5, 2, 2.5, 3, 3.5 and 4 correctly.
@@ -32,6 +35,9 @@ Run these tests against a disposable Supabase project before applying the migrat
 - `MS` fails when attendance is null or at least 80 percent.
 - `MS` succeeds only below 80 percent.
 - `R` and `MS` suppress the displayed numeric grade without deleting the numeric snapshot.
+- Clearing `R` or `MS` recalculates and restores the numeric grade.
+- Omitting attendance while changing a special result preserves the recorded value.
+- Attendance cannot become null or reach 80 percent while `MS` remains set.
 
 ## Workflow tests
 

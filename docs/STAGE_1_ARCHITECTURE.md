@@ -125,7 +125,7 @@ For each active course enrollment:
 | 50.00–54.99 | 1 |
 | Below 50.00 | 0 |
 
-Special result `ร` or `มส` replaces the displayed numeric grade but preserves the numeric calculation for audit and later correction. `มส` is valid only when the manually recorded subject attendance is below 80 percent.
+Special result `ร` or `มส` replaces the displayed numeric grade but preserves the numeric calculation for audit and later correction. `มส` is valid only when the manually recorded subject attendance is below 80 percent. The database revalidates this rule when either the result or attendance changes. Clearing a special result recalculates and restores the current numeric grade; omitting attendance from the special-result command leaves existing attendance unchanged.
 
 ## 7. Data integrity strategy
 

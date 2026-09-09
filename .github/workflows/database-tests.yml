@@ -1,0 +1,30 @@
+name: Database tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.84.2
+      - name: Initialize local Supabase configuration
+        run: supabase init
+      - name: Apply migrations to a fresh database
+        run: supabase db start
+      - name: Lint database functions
+        run: supabase db lint --local --level error
+      - name: Run database regression tests
+        run: supabase test db --local
+      - name: Stop local database
+        if: always()
+        run: supabase stop --no-backup

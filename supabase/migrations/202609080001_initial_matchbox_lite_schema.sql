@@ -56,6 +56,10 @@ create table public.academic_years (
   constraint academic_years_status_valid check (status in ('PLANNED', 'ACTIVE', 'CLOSED'))
 );
 
+create unique index academic_years_one_active_per_school
+  on public.academic_years (school_id)
+  where status = 'ACTIVE';
+
 create table public.terms (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null,
@@ -77,6 +81,10 @@ create table public.terms (
 );
 
 create index terms_school_year_idx on public.terms (school_id, academic_year_id);
+
+create unique index terms_one_active_per_school
+  on public.terms (school_id)
+  where status = 'ACTIVE';
 
 create table public.grade_levels (
   id uuid primary key default gen_random_uuid(),
@@ -531,7 +539,7 @@ as $$
           join public.course_enrollments ce on ce.enrollment_id = e.id
           join public.course_offerings co on co.id = ce.course_offering_id
           where e.student_id = s.id
-            and co.teacher_user_id = (select auth.uid())
+            and public.is_course_teacher(co.id)
         )
       )
   );
@@ -652,7 +660,8 @@ declare
 begin
   select a.max_score into v_max_score
   from public.assessments a
-  where a.id = new.assessment_id;
+  where a.id = new.assessment_id
+  for key share;
 
   if new.score is not null and new.score > v_max_score then
     raise exception 'Score cannot exceed assessment maximum';
@@ -664,6 +673,28 @@ $$;
 create trigger student_scores_validate
 before insert or update of assessment_id, score on public.student_scores
 for each row execute function public.validate_student_score();
+
+create or replace function public.validate_assessment_max_score()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if exists (
+    select 1
+    from public.student_scores ss
+    where ss.assessment_id = new.id
+      and ss.score > new.max_score
+  ) then
+    raise exception 'Assessment maximum cannot be lower than an existing score';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger assessments_validate_max_score
+before update of max_score on public.assessments
+for each row execute function public.validate_assessment_max_score();
 
 create or replace function public.validate_special_result()
 returns trigger
@@ -693,6 +724,28 @@ $$;
 create trigger final_results_validate_special
 before insert or update of special_result, course_enrollment_id on public.final_results
 for each row execute function public.validate_special_result();
+
+create or replace function public.revalidate_ms_attendance()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if exists (
+    select 1
+    from public.final_results fr
+    where fr.course_enrollment_id = new.id
+      and fr.special_result = 'MS'
+  ) and (new.attendance_percentage is null or new.attendance_percentage >= 80) then
+    raise exception 'Attendance must remain below 80 percent while result is MS';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger course_enrollments_revalidate_ms_attendance
+before update of attendance_percentage on public.course_enrollments
+for each row execute function public.revalidate_ms_attendance();
 
 -- Every offering receives one gradebook automatically.
 create or replace function public.create_gradebook_for_offering()
@@ -847,6 +900,7 @@ as $$
 declare
   v_course_enrollment public.course_enrollments;
   v_result public.final_results;
+  v_effective_attendance numeric(5,2);
 begin
   if p_special_result is not null and p_special_result not in ('R', 'MS') then
     raise exception 'Special result must be R, MS, or null';
@@ -870,14 +924,21 @@ begin
     raise exception 'Attendance percentage must be between 0 and 100';
   end if;
 
+  v_effective_attendance := coalesce(
+    p_attendance_percentage,
+    v_course_enrollment.attendance_percentage
+  );
+
   if p_special_result = 'MS'
-     and (p_attendance_percentage is null or p_attendance_percentage >= 80) then
+     and (v_effective_attendance is null or v_effective_attendance >= 80) then
     raise exception 'MS requires attendance below 80 percent';
   end if;
 
-  update public.course_enrollments
-  set attendance_percentage = p_attendance_percentage
-  where id = p_course_enrollment_id;
+  if p_attendance_percentage is not null then
+    update public.course_enrollments
+    set attendance_percentage = p_attendance_percentage
+    where id = p_course_enrollment_id;
+  end if;
 
   insert into public.final_results (
     school_id, course_offering_id, course_enrollment_id, special_result
@@ -889,12 +950,18 @@ begin
   )
   on conflict (course_enrollment_id) do update
   set special_result = excluded.special_result,
-      grade_value = case
-        when excluded.special_result is null then public.final_results.grade_value
-        else null
-      end,
+      grade_value = case when excluded.special_result is null
+        then public.final_results.grade_value else null end,
       updated_at = now()
   returning * into v_result;
+
+  if p_special_result is null then
+    perform public.refresh_course_results(v_course_enrollment.course_offering_id);
+
+    select * into v_result
+    from public.final_results
+    where course_enrollment_id = p_course_enrollment_id;
+  end if;
 
   return v_result;
 end;
@@ -1210,7 +1277,7 @@ using (
     from public.course_enrollments ce
     join public.course_offerings co on co.id = ce.course_offering_id
     where ce.enrollment_id = enrollments.id
-      and co.teacher_user_id = (select auth.uid())
+      and public.is_course_teacher(co.id)
   )
 );
 create policy enrollments_admin_all on public.enrollments
@@ -1222,7 +1289,7 @@ create policy course_offerings_select_authorized on public.course_offerings
 for select to authenticated
 using (
   public.has_school_role(school_id, array['ADMIN']::text[])
-  or teacher_user_id = (select auth.uid())
+  or public.is_course_teacher(id)
 );
 create policy course_offerings_admin_all on public.course_offerings
 for all to authenticated

@@ -75,6 +75,10 @@ erDiagram
 - An assessment belongs to one course offering and may optionally belong to one category from that offering.
 - A student has at most one score record per assessment.
 - A score is zero or greater and cannot exceed the assessment maximum.
+- An assessment maximum cannot be reduced below an existing student score.
+- Each school has at most one `ACTIVE` academic year and one `ACTIVE` term.
+- A deactivated Teacher membership immediately removes course and student access.
+- `MS` and attendance remain mutually valid after either record changes; clearing a special result recalculates the numeric grade.
 - A course enrollment has at most one final result snapshot.
 
 ## Deliberate extension points
