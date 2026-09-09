@@ -42,8 +42,9 @@ without changing access rules.
 - Auth profile created and linked to one active `ADMIN` membership for `YIMUI`
 - Live authenticated RLS bootstrap check passed: the Admin can see the school and
   the `has_school_role(..., ARRAY['ADMIN'])` check returns true
-- 20 live isolation checks passed for Admin, Teacher, inactive-member,
-  non-member, audit, write, and cross-school behavior
+- All 47 live database checks passed: 23 schema/workflow regressions, four
+  function-privilege checks, and 20 Admin/Teacher/inactive/non-member/cross-school
+  isolation checks
 - Test data rolled back cleanly; no test Auth users or schools remain
 - All 22 reported unindexed foreign keys resolved
 - All 13 reported multiple-permissive-policy warnings resolved
