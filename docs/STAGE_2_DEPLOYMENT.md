@@ -33,13 +33,15 @@ workflow functions remain intentionally executable by authenticated users.
 - No public application function executable by `anon`
 - No trigger function executable directly by `authenticated`
 - Internal result-refresh function not executable directly by `authenticated`
-- Initial database is empty; no school, staff, or student records exist yet
+- School `YIMUI` (`โรงเรียนบ้านยี่มุ่ย`) provisioned and active
+- Initial email/password account `ng.pisanti@gmail.com` confirmed in Supabase Auth
+- Auth profile created and linked to one active `ADMIN` membership for `YIMUI`
+- Live authenticated RLS bootstrap check passed: the Admin can see the school and
+  the `has_school_role(..., ARRAY['ADMIN'])` check returns true
+- No teacher, student, or academic records have been added
 
 ## Remaining Stage 2 work
 
-- Confirm the first school identity and code
-- Confirm the first Admin email and authentication method
-- Provision the school and first Admin through a trusted bootstrap path
 - Validate Admin, Teacher, inactive-member, and cross-school RLS behavior
 - Review performance advisories and classify required versus deferred indexes
 - Mark Stage 2 complete only after live access tests pass
