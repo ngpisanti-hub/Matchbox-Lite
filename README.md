@@ -12,12 +12,17 @@ Matchbox Lite is the first stage of the Matchbox academic system. The repository
 
 ## Current stage
 
-Stage 0 product rules are locked. Stage 1 architecture and database schema artifacts are available in:
+Stage 0 product rules and Stage 1 architecture/database schema are locked. Stage 1 artifacts are available in:
 
 - `docs/STAGE_1_ARCHITECTURE.md`
 - `docs/DATABASE_SCHEMA.md`
 - `supabase/migrations/202609080001_initial_matchbox_lite_schema.sql`
 - `tests/schema/STAGE_1_TEST_PLAN.md`
+- `docs/STAGE_1_LOCK.md`
+
+Stage 2 will create the development Supabase environment and execute the locked
+baseline migration. After its first deployment, corrections must be introduced
+through new versioned migrations rather than rewriting the initial migration.
 
 ## Local setup
 

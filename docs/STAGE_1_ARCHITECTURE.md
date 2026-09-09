@@ -1,6 +1,6 @@
 # Matchbox Lite — Stage 1 Architecture
 
-Status: Draft for approval  
+Status: Locked — 9 September 2026
 Stage: Architecture and database schema design
 
 ## 1. Architectural goal
