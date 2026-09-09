@@ -24,6 +24,9 @@ Stage 2 will create the development Supabase environment and execute the locked
 baseline migration. After its first deployment, corrections must be introduced
 through new versioned migrations rather than rewriting the initial migration.
 
+Stage 2 is now in progress. The development Supabase project and live deployment
+state are documented in `docs/STAGE_2_DEPLOYMENT.md`.
+
 ## Local setup
 
 1. Copy `.env.example` to `.env.local`.
