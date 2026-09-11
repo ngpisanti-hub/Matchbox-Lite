@@ -1,6 +1,6 @@
 # Matchbox
 
-Matchbox Lite is the first stage of the Matchbox academic system. The repository is prepared for a Supabase-hosted PostgreSQL database and future expansion into Matchbox Academic and Matchbox Records.
+Matchbox Lite is the first stage of the Matchbox academic system. It uses Next.js, TypeScript, Tailwind CSS, Supabase, and Vercel, with room for future expansion into Matchbox Academic and Matchbox Records.
 
 ## Repository layout
 
@@ -25,10 +25,24 @@ live security tests, bootstrap state, and advisor decisions are documented in
 `docs/STAGE_2_DEPLOYMENT.md`. Future database changes must use new versioned
 migrations rather than rewriting the applied migration history.
 
+Stage 3 is implemented. The application now includes the shared Thai-first shell,
+Supabase email/password authentication, secure server-side session refresh,
+role-aware Admin and Teacher routes, password recovery, and deployment-ready
+configuration. See `docs/STAGE_3_IMPLEMENTATION.md`.
+
 ## Local setup
 
-1. Copy `.env.example` to `.env.local`.
-2. Add the project URL and publishable key from the Supabase project settings.
-3. Never commit `.env.local` or a Supabase service-role key.
+1. Install dependencies with `npm ci`.
+2. Copy `.env.example` to `.env.local`.
+3. Add the project URL, publishable key, and local site URL.
+4. Run `npm run dev`.
 
-Application framework and deployment platform will be selected during the Matchbox Lite implementation stage.
+Never commit `.env.local`, a Supabase secret key, or a service-role key.
+
+## Verification
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
