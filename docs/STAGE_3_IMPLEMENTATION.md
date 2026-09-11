@@ -1,6 +1,18 @@
 # Stage 3 — Application Foundation and Authentication
 
-Status: implemented from the locked Stage 3 decisions.
+Status: implemented and deployed from the locked Stage 3 decisions.
+
+## Production deployment
+
+- Application: <https://matchbox-lite.vercel.app>
+- Vercel project: `matchbox-lite` (`prj_2Olkx8Oemo7Ku5LhepjoSAo2yApl`)
+- Verified deployment: `dpl_2xTXLDSWj3G7EXfikN7vSoGKqWNe`
+- GitHub baseline: `033b9f7fefd9b60fa76adfc9f172a00778b7a1b9`
+
+The verified deployment contains only browser-safe Supabase configuration. For
+future Git-triggered deployments, connect the GitHub repository in Vercel and
+store the three documented values in Vercel's Production, Preview, and
+Development environment settings.
 
 ## Technology baseline
 
@@ -68,3 +80,4 @@ class, subject, assessment, and gradebook interfaces remain Stage 4 work.
 - Public registration is absent.
 - Admin and Teacher navigation is derived from active membership roles.
 - No privileged Supabase key is committed.
+- The production deployment is READY with no runtime error clusters.
