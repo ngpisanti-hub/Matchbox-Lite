@@ -50,8 +50,8 @@ select throws_ok(
 insert into public.grade_levels (id, school_id, code, name_th, sort_order)
 values ('40000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'M1', 'มัธยมศึกษาปีที่ 1', 1);
 
-insert into public.sections (id, school_id, grade_level_id, code, name_th)
-values ('50000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'M1-1', 'ม.1/1');
+insert into public.sections (id, school_id, academic_year_id, grade_level_id, code, name_th)
+values ('50000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'M1-1', 'ม.1/1');
 
 insert into public.students (id, school_id, student_code, first_name_th, last_name_th)
 values ('60000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'S001', 'สมชาย', 'ทดสอบ');

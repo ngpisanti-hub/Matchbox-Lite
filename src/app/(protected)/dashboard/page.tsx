@@ -18,8 +18,8 @@ export default async function DashboardPage() {
           <Link className="module-card module-card-active" href="/admin">
             <span className="module-icon" aria-hidden="true">A</span>
             <div>
-              <h2>พื้นที่ผู้ดูแล</h2>
-              <p>ตรวจสอบโครงสร้างโรงเรียน บัญชี และการตั้งค่าระบบ</p>
+              <h2>ตั้งค่าข้อมูลพื้นฐาน</h2>
+              <p>จัดการปีการศึกษา ชั้นเรียน รายวิชา ครู และนักเรียน</p>
             </div>
             <span className="card-arrow" aria-hidden="true">→</span>
           </Link>
@@ -39,8 +39,8 @@ export default async function DashboardPage() {
         <article className="module-card module-card-muted">
           <span className="module-icon" aria-hidden="true">4</span>
           <div>
-            <h2>โมดูลการจัดการข้อมูล</h2>
-            <p>จะเริ่มพัฒนาใน Stage 4 หลังจากฐานแอปได้รับการตรวจรับ</p>
+            <h2>สมุดคะแนน</h2>
+            <p>จะเปิดใช้งานหลังจากตั้งค่าข้อมูลและจัดรายวิชาเรียบร้อย</p>
           </div>
           <span className="status-pill">เร็ว ๆ นี้</span>
         </article>

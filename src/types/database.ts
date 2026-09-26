@@ -697,6 +697,7 @@ export type Database = {
       }
       sections: {
         Row: {
+          academic_year_id: string
           code: string
           created_at: string
           grade_level_id: string
@@ -707,6 +708,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          academic_year_id: string
           code: string
           created_at?: string
           grade_level_id: string
@@ -717,6 +719,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          academic_year_id?: string
           code?: string
           created_at?: string
           grade_level_id?: string
@@ -727,6 +730,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "sections_academic_year_school_fkey"
+            columns: ["academic_year_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "academic_years"
+            referencedColumns: ["id", "school_id"]
+          },
           {
             foreignKeyName: "sections_grade_level_id_school_id_fkey"
             columns: ["grade_level_id", "school_id"]
@@ -805,6 +815,7 @@ export type Database = {
         Row: {
           created_at: string
           first_name_th: string
+          gender: string | null
           id: string
           last_name_th: string
           nickname_th: string | null
@@ -817,6 +828,7 @@ export type Database = {
         Insert: {
           created_at?: string
           first_name_th: string
+          gender?: string | null
           id?: string
           last_name_th: string
           nickname_th?: string | null
@@ -829,6 +841,7 @@ export type Database = {
         Update: {
           created_at?: string
           first_name_th?: string
+          gender?: string | null
           id?: string
           last_name_th?: string
           nickname_th?: string | null
@@ -885,6 +898,63 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "subjects_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teachers: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          first_name_th: string
+          id: string
+          is_active: boolean
+          last_name_th: string
+          profile_id: string | null
+          school_id: string
+          teacher_code: string
+          title_th: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          first_name_th: string
+          id?: string
+          is_active?: boolean
+          last_name_th: string
+          profile_id?: string | null
+          school_id: string
+          teacher_code: string
+          title_th?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          first_name_th?: string
+          id?: string
+          is_active?: boolean
+          last_name_th?: string
+          profile_id?: string | null
+          school_id?: string
+          teacher_code?: string
+          title_th?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teachers_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teachers_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: false
             referencedRelation: "schools"

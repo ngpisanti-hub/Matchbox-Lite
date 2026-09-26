@@ -10,6 +10,7 @@ erDiagram
     ACADEMIC_YEARS ||--o{ TERMS : contains
     SCHOOLS ||--o{ GRADE_LEVELS : defines
     GRADE_LEVELS ||--o{ SECTIONS : groups
+    ACADEMIC_YEARS ||--o{ SECTIONS : scopes
     SCHOOLS ||--o{ STUDENTS : enrolls
     STUDENTS ||--o{ ENROLLMENTS : has
     ACADEMIC_YEARS ||--o{ ENROLLMENTS : scopes
@@ -47,10 +48,11 @@ erDiagram
 | `academic_years` | School years with planned/active/closed lifecycle |
 | `terms` | Semesters within an academic year |
 | `grade_levels` | Ordered grade-level master data |
-| `sections` | Homeroom/class sections under a grade level |
+| `sections` | Year-scoped homeroom/class sections under a grade level |
 | `students` | Student identity within the school |
 | `enrollments` | Student placement in one section for one academic year |
 | `subjects` | Numeric-graded subject master data |
+| `teachers` | Teacher master identity with an optional Auth profile link |
 | `course_offerings` | One subject taught to one section in one semester by one teacher |
 | `course_enrollments` | Students participating in a specific course offering |
 
@@ -69,6 +71,9 @@ erDiagram
 ## Important cardinalities and constraints
 
 - A student has at most one annual enrollment per academic year.
+- A section belongs to exactly one academic year and one grade level; its code is unique within that year.
+- A student code is permanent after the student record is created.
+- A Teacher master record may exist without a login account; one Auth profile can link to at most one Teacher.
 - A course offering is unique by semester, section and subject.
 - A course offering has exactly one assigned teacher in Lite.
 - A course enrollment must use an annual enrollment from the offering's section and academic year.

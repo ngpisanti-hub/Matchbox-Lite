@@ -34,8 +34,8 @@ values ('31000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-0000000
 insert into public.grade_levels (id, school_id, code, name_th, sort_order)
 values ('41000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', 'M1', 'มัธยมศึกษาปีที่ 1', 1);
 
-insert into public.sections (id, school_id, grade_level_id, code, name_th)
-values ('51000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', '41000000-0000-0000-0000-000000000001', 'M1-1', 'ม.1/1');
+insert into public.sections (id, school_id, academic_year_id, grade_level_id, code, name_th)
+values ('51000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', '21000000-0000-0000-0000-000000000001', '41000000-0000-0000-0000-000000000001', 'M1-1', 'ม.1/1');
 
 insert into public.students (id, school_id, student_code, first_name_th, last_name_th)
 values

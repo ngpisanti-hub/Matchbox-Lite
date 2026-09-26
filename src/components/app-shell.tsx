@@ -31,7 +31,7 @@ export function AppShell({ children, context }: AppShellProps) {
         <nav aria-label="เมนูหลัก" className="main-nav">
           <Link href="/dashboard">ภาพรวม</Link>
           {context.roles.includes("ADMIN") ? (
-            <Link href="/admin">พื้นที่ผู้ดูแล</Link>
+            <Link href="/admin">ตั้งค่าข้อมูล</Link>
           ) : null}
           {context.roles.includes("TEACHER") ? (
             <Link href="/teacher">พื้นที่ครู</Link>
