@@ -242,7 +242,8 @@ export type Database = {
           section_id: string
           status: string
           subject_id: string
-          teacher_user_id: string
+          teacher_id: string
+          teacher_user_id: string | null
           term_id: string
           updated_at: string
         }
@@ -253,7 +254,8 @@ export type Database = {
           section_id: string
           status?: string
           subject_id: string
-          teacher_user_id: string
+          teacher_id: string
+          teacher_user_id?: string | null
           term_id: string
           updated_at?: string
         }
@@ -264,7 +266,8 @@ export type Database = {
           section_id?: string
           status?: string
           subject_id?: string
-          teacher_user_id?: string
+          teacher_id?: string
+          teacher_user_id?: string | null
           term_id?: string
           updated_at?: string
         }
@@ -284,6 +287,13 @@ export type Database = {
             referencedColumns: ["id", "school_id"]
           },
           {
+            foreignKeyName: "course_offerings_teacher_school_fkey"
+            columns: ["teacher_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
+            referencedColumns: ["id", "school_id"]
+          },
+          {
             foreignKeyName: "course_offerings_teacher_user_id_fkey"
             columns: ["teacher_user_id"]
             isOneToOne: false
@@ -299,11 +309,95 @@ export type Database = {
           },
         ]
       }
+      enrollment_history: {
+        Row: {
+          academic_year_id: string
+          change_type: string
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          effective_to: string
+          enrollment_id: string
+          enrollment_number: number | null
+          id: string
+          school_id: string
+          section_id: string
+          status: string
+          student_id: string
+        }
+        Insert: {
+          academic_year_id: string
+          change_type: string
+          created_at?: string
+          created_by?: string | null
+          effective_from: string
+          effective_to: string
+          enrollment_id: string
+          enrollment_number?: number | null
+          id?: string
+          school_id: string
+          section_id: string
+          status: string
+          student_id: string
+        }
+        Update: {
+          academic_year_id?: string
+          change_type?: string
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string
+          enrollment_id?: string
+          enrollment_number?: number | null
+          id?: string
+          school_id?: string
+          section_id?: string
+          status?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_history_academic_year_id_school_id_fkey"
+            columns: ["academic_year_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "academic_years"
+            referencedColumns: ["id", "school_id"]
+          },
+          {
+            foreignKeyName: "enrollment_history_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollment_history_enrollment_id_school_id_fkey"
+            columns: ["enrollment_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "enrollments"
+            referencedColumns: ["id", "school_id"]
+          },
+          {
+            foreignKeyName: "enrollment_history_section_id_school_id_fkey"
+            columns: ["section_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id", "school_id"]
+          },
+          {
+            foreignKeyName: "enrollment_history_student_id_school_id_fkey"
+            columns: ["student_id", "school_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id", "school_id"]
+          },
+        ]
+      }
       enrollments: {
         Row: {
           academic_year_id: string
           created_at: string
-          enrolled_on: string | null
+          enrolled_on: string
           enrollment_number: number | null
           id: string
           school_id: string
@@ -316,7 +410,7 @@ export type Database = {
         Insert: {
           academic_year_id: string
           created_at?: string
-          enrolled_on?: string | null
+          enrolled_on: string
           enrollment_number?: number | null
           id?: string
           school_id: string
@@ -329,7 +423,7 @@ export type Database = {
         Update: {
           academic_year_id?: string
           created_at?: string
-          enrolled_on?: string | null
+          enrolled_on?: string
           enrollment_number?: number | null
           id?: string
           school_id?: string
@@ -1038,6 +1132,14 @@ export type Database = {
         Returns: boolean
       }
       can_view_student: { Args: { p_student_id: string }; Returns: boolean }
+      close_student_enrollment: {
+        Args: {
+          p_effective_date: string
+          p_enrollment_id: string
+          p_target_status: string
+        }
+        Returns: string
+      }
       has_school_role: {
         Args: { p_roles: string[]; p_school_id: string }
         Returns: boolean
@@ -1076,6 +1178,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      transfer_student_enrollment: {
+        Args: {
+          p_effective_date: string
+          p_enrollment_id: string
+          p_new_section_id: string
+        }
+        Returns: string
       }
       transition_gradebook: {
         Args: {

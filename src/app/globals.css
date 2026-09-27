@@ -717,6 +717,66 @@ a {
   color: var(--danger);
 }
 
+.inline-form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.inline-form input,
+.inline-form select,
+.popover-form select {
+  min-height: 36px;
+  max-width: 150px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 9px;
+  background: var(--surface-strong);
+}
+
+.inline-form input[type="number"] {
+  width: 72px;
+}
+
+.edit-details {
+  position: relative;
+}
+
+.edit-details summary {
+  color: var(--accent-deep);
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 800;
+  list-style: none;
+}
+
+.popover-form {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  width: 310px;
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow);
+}
+
+.popover-form label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.popover-form select {
+  max-width: none;
+}
+
 .record-status {
   display: inline-flex;
   border-radius: 999px;

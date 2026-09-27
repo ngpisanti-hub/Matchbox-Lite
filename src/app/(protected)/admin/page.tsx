@@ -30,6 +30,8 @@ export default async function AdminPage() {
         </div>
       </section>
 
+      {completed === setupModuleKeys.length ? <Link className="module-card module-card-active" href="/admin/classes"><span className="module-icon" aria-hidden="true">4B</span><div><h2>ไปยังการจัดชั้นเรียน</h2><p>จัดนักเรียนเข้าห้อง เปิดรายวิชา มอบหมายครู และดูรายชื่อ</p></div><span className="card-arrow" aria-hidden="true">→</span></Link> : null}
+
       <section className="setup-module-grid" aria-label="หมวดข้อมูลพื้นฐาน">
         {setupModuleKeys.map((key) => {
           const moduleConfig = setupModules[key];
