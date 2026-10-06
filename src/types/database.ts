@@ -65,6 +65,7 @@ export type Database = {
           school_id: string
           sort_order: number
           updated_at: string
+          weight_percent: number
         }
         Insert: {
           course_offering_id: string
@@ -75,6 +76,7 @@ export type Database = {
           school_id: string
           sort_order?: number
           updated_at?: string
+          weight_percent: number
         }
         Update: {
           course_offering_id?: string
@@ -85,6 +87,7 @@ export type Database = {
           school_id?: string
           sort_order?: number
           updated_at?: string
+          weight_percent?: number
         }
         Relationships: [
           {
@@ -98,6 +101,7 @@ export type Database = {
       }
       assessments: {
         Row: {
+          assessment_date: string
           category_id: string | null
           course_offering_id: string
           created_at: string
@@ -110,6 +114,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          assessment_date: string
           category_id?: string | null
           course_offering_id: string
           created_at?: string
@@ -122,6 +127,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          assessment_date?: string
           category_id?: string | null
           course_offering_id?: string
           created_at?: string

@@ -374,6 +374,26 @@ a {
   gap: 24px;
 }
 
+.heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.assessment-table {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.text-success {
+  color: var(--success);
+}
+
+.text-danger {
+  color: var(--danger);
+}
+
 .record-count {
   flex: 0 0 auto;
   border: 1px solid var(--line);
@@ -773,7 +793,13 @@ a {
   font-weight: 700;
 }
 
+.popover-form input,
 .popover-form select {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 9px;
+  background: var(--surface-strong);
   max-width: none;
 }
 
@@ -853,6 +879,7 @@ a {
   }
 
   .heading-row,
+  .heading-actions,
   .records-heading,
   .list-controls {
     align-items: stretch;
