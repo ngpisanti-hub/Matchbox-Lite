@@ -111,6 +111,92 @@ export async function saveCourseOffering(formData: FormData) {
     : supabase.from("course_offerings").insert(payload));
 }
 
+function uniqueFormValues(formData: FormData, key: string) {
+  return [...new Set(formData.getAll(key).map((item) => String(item).trim()).filter(Boolean))];
+}
+
+export async function createCourseOfferingsBatch(formData: FormData) {
+  const context = await requireRole("ADMIN");
+  const supabase = await createClient();
+  const path = "/admin/offerings";
+  const termId = text(formData, "term_id", "ภาคเรียน");
+  const sectionIds = uniqueFormValues(formData, "section_ids");
+  const subjectIds = formData.getAll("subject_ids").map((item) => String(item).trim());
+  const teacherIds = formData.getAll("teacher_ids").map((item) => String(item).trim());
+
+  if (!sectionIds.length) go(path, "error", "เลือกอย่างน้อยหนึ่งห้องเรียน");
+  if (!subjectIds.length || subjectIds.length !== teacherIds.length) {
+    go(path, "error", "เพิ่มรายวิชาและครูผู้สอนอย่างน้อยหนึ่งคู่");
+  }
+
+  const assignments = subjectIds.map((subjectId, index) => ({
+    subjectId,
+    teacherId: teacherIds[index],
+  }));
+  if (assignments.some((item) => !item.subjectId || !item.teacherId)) {
+    go(path, "error", "เลือกรายวิชาและครูให้ครบทุกรายการ");
+  }
+  if (new Set(subjectIds).size !== subjectIds.length) {
+    go(path, "error", "รายวิชาเดียวกันเลือกได้หนึ่งครั้งต่อชุด");
+  }
+  if (assignments.length * sectionIds.length > 300) {
+    go(path, "error", "หนึ่งชุดสร้างได้ไม่เกิน 300 รายการ กรุณาแบ่งเป็นสองชุด");
+  }
+
+  const distinctTeacherIds = [...new Set(teacherIds)];
+  const [termResult, sectionsResult, subjectsResult, teachersResult] = await Promise.all([
+    supabase.from("terms").select("id, academic_year_id, status").eq("id", termId).eq("school_id", context.school.id).maybeSingle(),
+    supabase.from("sections").select("id, academic_year_id").eq("school_id", context.school.id).eq("is_active", true).in("id", sectionIds),
+    supabase.from("subjects").select("id").eq("school_id", context.school.id).eq("is_active", true).in("id", subjectIds),
+    supabase.from("teachers").select("id, profile_id").eq("school_id", context.school.id).eq("is_active", true).in("id", distinctTeacherIds),
+  ]);
+
+  const lookupError = termResult.error || sectionsResult.error || subjectsResult.error || teachersResult.error;
+  if (lookupError) go(path, "error", message(lookupError.message));
+  if (!termResult.data || termResult.data.status === "CLOSED") go(path, "error", "ภาคเรียนนี้ไม่เปิดใช้งานแล้ว");
+  const termAcademicYearId = termResult.data.academic_year_id;
+  if ((sectionsResult.data ?? []).length !== sectionIds.length) go(path, "error", "มีห้องเรียนที่ไม่พร้อมใช้งาน");
+  if ((subjectsResult.data ?? []).length !== subjectIds.length) go(path, "error", "มีรายวิชาที่ไม่พร้อมใช้งาน");
+  if ((teachersResult.data ?? []).length !== distinctTeacherIds.length) go(path, "error", "มีครูผู้สอนที่ไม่พร้อมใช้งาน");
+  if ((sectionsResult.data ?? []).some((section) => section.academic_year_id !== termAcademicYearId)) {
+    go(path, "error", "ห้องเรียนและภาคเรียนต้องอยู่ในปีการศึกษาเดียวกัน");
+  }
+
+  const teacherProfiles = new Map((teachersResult.data ?? []).map((teacher) => [teacher.id, teacher.profile_id]));
+  const { data: existing, error: existingError } = await supabase
+    .from("course_offerings")
+    .select("term_id, section_id, subject_id")
+    .eq("school_id", context.school.id)
+    .eq("term_id", termId)
+    .in("section_id", sectionIds)
+    .in("subject_id", subjectIds);
+  if (existingError) go(path, "error", message(existingError.message));
+
+  const existingKeys = new Set((existing ?? []).map((item) => `${item.section_id}:${item.subject_id}`));
+  const rows = assignments.flatMap((assignment) => sectionIds
+    .filter((sectionId) => !existingKeys.has(`${sectionId}:${assignment.subjectId}`))
+    .map((sectionId) => ({
+      school_id: context.school.id,
+      term_id: termId,
+      section_id: sectionId,
+      subject_id: assignment.subjectId,
+      teacher_id: assignment.teacherId,
+      teacher_user_id: teacherProfiles.get(assignment.teacherId) ?? null,
+      status: "ACTIVE",
+    })));
+
+  const skipped = assignments.length * sectionIds.length - rows.length;
+  if (!rows.length) go(path, "success", `ไม่มีรายการใหม่ · ข้ามรายการที่มีอยู่แล้ว ${skipped} รายการ`);
+
+  const { error } = await supabase.from("course_offerings").insert(rows);
+  if (error) go(path, "error", message(error.message));
+
+  revalidatePath(path);
+  revalidatePath("/admin/classes");
+  const skippedMessage = skipped ? ` · ข้ามรายการที่มีอยู่แล้ว ${skipped} รายการ` : "";
+  go(path, "success", `สร้างรายวิชาที่เปิดสอน ${rows.length} รายการ${skippedMessage}`);
+}
+
 export async function archiveCourseOffering(formData: FormData) {
   const context = await requireRole("ADMIN");
   const supabase = await createClient();

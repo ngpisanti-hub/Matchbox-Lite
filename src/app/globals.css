@@ -653,6 +653,148 @@ a {
   margin-top: 22px;
 }
 
+.panel-description {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.batch-offering-form {
+  gap: 18px;
+}
+
+.batch-step {
+  display: grid;
+  gap: 18px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 20px;
+  background: #fbfaf7;
+}
+
+.batch-step-heading {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+
+.batch-step-heading > span {
+  min-width: 30px;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.batch-step-heading h3,
+.batch-step-heading p,
+.batch-submit-row p {
+  margin: 0;
+}
+
+.batch-step-heading h3 {
+  font-size: 0.98rem;
+}
+
+.batch-step-heading p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.batch-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.batch-checklist legend {
+  width: 100%;
+  margin-bottom: 9px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.batch-check-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 13px;
+  background: var(--surface-strong);
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.batch-check-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.batch-check-option input {
+  accent-color: var(--accent);
+}
+
+.batch-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.batch-assignment-list {
+  display: grid;
+  gap: 12px;
+}
+
+.batch-assignment-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.batch-assignment-row > strong {
+  align-self: center;
+  color: var(--muted);
+  text-align: center;
+}
+
+.batch-remove {
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.batch-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.batch-add {
+  justify-self: start;
+  min-height: 40px;
+}
+
+.batch-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-radius: 15px;
+  padding: 16px 18px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -893,6 +1035,20 @@ a {
 
   .setup-progress {
     grid-template-columns: 1fr;
+  }
+
+  .batch-assignment-row {
+    grid-template-columns: 28px 1fr;
+  }
+
+  .batch-assignment-row .field,
+  .batch-assignment-row .batch-remove {
+    grid-column: 2;
+  }
+
+  .batch-submit-row {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .progress-value {

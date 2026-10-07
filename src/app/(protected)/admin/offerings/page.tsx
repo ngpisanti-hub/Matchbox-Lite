@@ -4,6 +4,8 @@ import { archiveCourseOffering, saveCourseOffering } from "../classes/actions";
 import { requireRole } from "@/lib/auth/context";
 import { loadOfferingWorkspace } from "@/lib/academic/operations-data";
 
+import { BatchOfferingForm } from "./batch-offering-form";
+
 type Props = { searchParams: Promise<{ success?: string; error?: string }> };
 
 export default async function OfferingsPage({ searchParams }: Props) {
@@ -17,16 +19,8 @@ export default async function OfferingsPage({ searchParams }: Props) {
       {params.error ? <p className="form-message form-message-error">{params.error}</p> : null}
       {params.success ? <p className="form-message form-message-success">{params.success}</p> : null}
       <section className="setup-form-panel">
-        <div className="panel-heading"><div><p className="eyebrow">เปิดรายวิชา</p><h2>เพิ่มรายการสอน</h2></div></div>
-        <form action={saveCourseOffering} className="setup-form">
-          <div className="form-grid">
-            <label className="field">ภาคเรียน<select name="term_id" required><option value="">เลือกภาคเรียน</option>{data.terms.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
-            <label className="field">ห้องเรียน<select name="section_id" required><option value="">เลือกห้อง</option>{data.sections.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select><small>ต้องเป็นปีเดียวกับภาคเรียน</small></label>
-            <label className="field">รายวิชา<select name="subject_id" required><option value="">เลือกวิชา</option>{data.subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
-            <label className="field">ครูผู้สอนหลัก<select name="teacher_id" required><option value="">เลือกครู</option>{data.teachers.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
-          </div>
-          <div className="form-actions"><button className="button button-primary" type="submit">เปิดรายวิชา</button></div>
-        </form>
+        <div className="panel-heading"><div><p className="eyebrow">BATCH COURSE OFFERINGS</p><h2>สร้างหลายรายการพร้อมกัน</h2><p className="panel-description">เลือกหลายห้องและเพิ่มคู่รายวิชา–ครู ระบบจะสร้างรายการทั้งหมดในครั้งเดียว</p></div></div>
+        <BatchOfferingForm sections={data.sections} subjects={data.subjects} teachers={data.teachers} terms={data.terms} />
       </section>
       <section className="records-panel">
         <div className="panel-heading records-heading"><div><p className="eyebrow">OFFERINGS</p><h2>รายการทั้งหมด</h2></div></div>

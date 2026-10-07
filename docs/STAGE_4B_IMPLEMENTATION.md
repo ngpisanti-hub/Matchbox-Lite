@@ -20,7 +20,7 @@ multi-teacher assignments are not included.
 
 - `/admin/classes` — operations dashboard
 - `/admin/enrollments` — current placement, transfer, close, and history
-- `/admin/offerings` — create, edit, archive, and inspect offerings
+- `/admin/offerings` — batch-create, edit, archive, and inspect offerings
 - `/classes/[offeringId]` — class detail and generated roster
 - `/teacher` — assigned offerings only
 
@@ -36,6 +36,8 @@ authenticated user's school ID. Teachers have no Stage 4B write action.
 - Closing an enrollment records withdrawal or graduation history before the
   current row is closed.
 - One offering exists per semester, subject, and section.
+- Batch creation combines selected sections with subject–teacher pairs in one
+  atomic insert and safely skips combinations that already exist.
 - Terms and sections in an offering must belong to the same academic year.
 - New assignments require active teacher, subject, and section records and an
   open semester; inactive records remain available to historical rows.

@@ -5,7 +5,14 @@ import { createClient } from "@/lib/supabase/server";
 type Relation<T> = T | T[] | null;
 
 type NamedYear = { id?: string; name: string };
-type NamedSection = { id?: string; code: string; name_th: string; academic_year_id?: string; grade_levels?: Relation<{ name_th: string }> };
+type NamedSection = {
+  id?: string;
+  code: string;
+  name_th: string;
+  academic_year_id?: string;
+  grade_level_id?: string;
+  grade_levels?: Relation<{ id?: string; name_th: string }>;
+};
 type NamedStudent = { id?: string; student_code: string; title_th: string | null; first_name_th: string; last_name_th: string };
 type NamedSubject = { id?: string; subject_code: string; name_th: string };
 type NamedTeacher = {
@@ -17,7 +24,14 @@ type NamedTeacher = {
   display_name: string | null;
   profile_id: string | null;
 };
-type NamedTerm = { id?: string; name: string; term_number: number; academic_year_id: string; academic_years?: Relation<NamedYear> };
+type NamedTerm = {
+  id?: string;
+  name: string;
+  term_number: number;
+  academic_year_id: string;
+  status?: string;
+  academic_years?: Relation<NamedYear>;
+};
 
 export type EnrollmentRecord = {
   id: string;
@@ -47,7 +61,14 @@ export type EnrollmentHistoryRecord = {
   changeType: string;
 };
 
-export type AcademicOption = { value: string; label: string; academicYearId?: string };
+export type AcademicOption = {
+  value: string;
+  label: string;
+  academicYearId?: string;
+  gradeLevelId?: string;
+  gradeLevelName?: string;
+  status?: string;
+};
 
 export type OfferingRecord = {
   id: string;
@@ -188,8 +209,8 @@ export async function loadOfferingWorkspace(schoolId: string) {
       .from("course_offerings")
       .select("id, term_id, subject_id, section_id, teacher_id, status, terms!inner(name, term_number, academic_year_id, academic_years(name)), subjects!inner(subject_code, name_th), sections!inner(code, name_th, grade_levels(name_th)), teachers!inner(teacher_code, title_th, first_name_th, last_name_th, display_name, profile_id)")
       .eq("school_id", schoolId),
-    supabase.from("terms").select("id, name, term_number, academic_year_id, academic_years(name)").eq("school_id", schoolId).neq("status", "CLOSED").order("start_date", { ascending: false }),
-    supabase.from("sections").select("id, code, name_th, academic_year_id, grade_levels(name_th)").eq("school_id", schoolId).eq("is_active", true).order("code"),
+    supabase.from("terms").select("id, name, term_number, academic_year_id, status, academic_years(name)").eq("school_id", schoolId).neq("status", "CLOSED").order("start_date", { ascending: false }),
+    supabase.from("sections").select("id, code, name_th, academic_year_id, grade_level_id, grade_levels(id, name_th)").eq("school_id", schoolId).eq("is_active", true).order("code"),
     supabase.from("subjects").select("id, subject_code, name_th").eq("school_id", schoolId).eq("is_active", true).order("subject_code"),
     supabase.from("teachers").select("id, teacher_code, title_th, first_name_th, last_name_th, display_name, profile_id").eq("school_id", schoolId).eq("is_active", true).order("teacher_code"),
   ]);
@@ -202,10 +223,17 @@ export async function loadOfferingWorkspace(schoolId: string) {
   const offerings = rows.map((row) => normalizeOffering(row)).sort((a, b) => a.sectionCode.localeCompare(b.sectionCode) || a.subjectCode.localeCompare(b.subjectCode));
 
   const terms = ((termsResult.data ?? []) as unknown as NamedTerm[]).map((term) => ({
-    value: term.id!, label: `${one(term.academic_years)?.name ?? ""} · ${term.name}`, academicYearId: term.academic_year_id,
+    value: term.id!,
+    label: `${one(term.academic_years)?.name ?? ""} · ${term.name}`,
+    academicYearId: term.academic_year_id,
+    status: term.status,
   }));
   const sections = ((sectionsResult.data ?? []) as unknown as NamedSection[]).map((section) => ({
-    value: section.id!, label: `${section.code} — ${section.name_th}`, academicYearId: section.academic_year_id,
+    value: section.id!,
+    label: `${section.code} — ${section.name_th}`,
+    academicYearId: section.academic_year_id,
+    gradeLevelId: section.grade_level_id,
+    gradeLevelName: one(section.grade_levels)?.name_th ?? "—",
   }));
   const subjects = (subjectsResult.data ?? []).map((subject) => ({ value: subject.id, label: `${subject.subject_code} — ${subject.name_th}` }));
   const teachers = (teachersResult.data ?? []).map((teacher) => ({ value: teacher.id, label: `${teacher.teacher_code} — ${teacher.display_name || fullName(teacher)}` }));
