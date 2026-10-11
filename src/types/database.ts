@@ -1159,6 +1159,10 @@ export type Database = {
         Args: { p_course_offering_id: string }
         Returns: undefined
       }
+      save_score_grid: {
+        Args: { p_course_offering_id: string; p_entries: Json }
+        Returns: number
+      }
       set_special_result: {
         Args: {
           p_attendance_percentage?: number
