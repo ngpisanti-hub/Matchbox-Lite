@@ -31,7 +31,7 @@ export function AppShell({ children, context }: AppShellProps) {
         <nav aria-label="เมนูหลัก" className="main-nav">
           <Link href="/dashboard">ภาพรวม</Link>
           {context.roles.includes("ADMIN") ? (
-            <><Link href="/admin">ตั้งค่าข้อมูล</Link><Link href="/admin/classes">จัดชั้นเรียน</Link></>
+            <><Link href="/admin">ตั้งค่าข้อมูล</Link><Link href="/admin/classes">จัดชั้นเรียน</Link><Link href="/admin/accounts">บัญชีผู้ใช้</Link></>
           ) : null}
           {context.roles.includes("TEACHER") ? (
             <Link href="/teacher">พื้นที่ครู</Link>
@@ -41,6 +41,7 @@ export function AppShell({ children, context }: AppShellProps) {
         <div className="sidebar-account">
           <p>{context.displayName}</p>
           <span>{context.roles.map((role) => roleLabels[role]).join(" · ")}</span>
+          <Link className="sidebar-account-link" href="/account/password">เปลี่ยนรหัสผ่าน</Link>
           <form action={signOut}>
             <button className="button button-quiet" type="submit">
               ออกจากระบบ

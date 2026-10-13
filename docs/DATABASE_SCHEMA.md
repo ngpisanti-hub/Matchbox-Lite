@@ -67,13 +67,15 @@ erDiagram
 | `final_results` | Submission/finalization snapshot of normalized score and grade |
 | `gradebook_status_history` | Human-readable append-only workflow transitions |
 | `audit_events` | Technical immutable old/new row evidence |
+| `account_admin_events` | Admin-only history of invitations, role/link changes, disable/enable, and recovery emails |
 
 ## Important cardinalities and constraints
 
 - A student has at most one annual enrollment per academic year.
 - A section belongs to exactly one academic year and one grade level; its code is unique within that year.
 - A student code is permanent after the student record is created.
-- A Teacher master record may exist without a login account; one Auth profile can link to at most one Teacher.
+- A Teacher master record may exist without a login account; one Auth profile may link to multiple Teacher records.
+- One account may hold ADMIN and TEACHER simultaneously; an ADMIN account does not require a Teacher record.
 - A course offering is unique by semester, section and subject.
 - A course offering has exactly one assigned teacher in Lite.
 - A course enrollment must use an annual enrollment from the offering's section and academic year.
