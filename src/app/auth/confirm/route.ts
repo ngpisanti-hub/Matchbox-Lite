@@ -4,9 +4,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 function safeNext(value: string | null) {
-  return value?.startsWith("/") && !value.startsWith("//")
-    ? value
-    : "/dashboard";
+  return value === "/reset-password" ? value : "/dashboard";
 }
 
 export async function GET(request: Request) {
@@ -15,6 +13,18 @@ export async function GET(request: Request) {
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
   const next = safeNext(url.searchParams.get("next"));
+
+  // Default Supabase emails return tokens in the URL fragment, which is never
+  // sent to the server. Let the browser establish the cookie session instead.
+  if (!code && !tokenHash) {
+    const callback = new URL("/auth/callback", url.origin);
+    callback.searchParams.set("next", next);
+    const response = NextResponse.redirect(callback);
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    return response;
+  }
+
   const supabase = await createClient();
 
   const result = code

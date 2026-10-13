@@ -298,8 +298,11 @@ export default {
         const email = normalizeEmail(authUser.email);
         if (!email) throw new Error("บัญชีนี้ไม่มีอีเมล");
         const redirectTo = safeRedirect(body.redirectTo);
+        if (operation === "resend-invite" && authUser.email_confirmed_at) {
+          throw new Error("บัญชีนี้ยืนยันอีเมลแล้ว กรุณาใช้ส่งลิงก์รีเซ็ตรหัสผ่าน");
+        }
         const result = operation === "resend-invite"
-          ? await ctx.supabaseAdmin.auth.resend({ type: "signup", email, options: { emailRedirectTo: redirectTo } })
+          ? await ctx.supabaseAdmin.auth.admin.inviteUserByEmail(email, { redirectTo })
           : await ctx.supabaseAdmin.auth.resetPasswordForEmail(email, { redirectTo });
         if (result.error) throw result.error;
 

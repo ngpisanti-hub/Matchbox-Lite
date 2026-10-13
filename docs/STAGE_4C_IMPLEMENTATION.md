@@ -20,6 +20,22 @@ shell. Admins no longer need the Supabase Dashboard for routine user setup.
 Users can change their own password from `/account/password`. Passwords remain
 inside Supabase Auth: Matchbox never reads, stores, displays, or assigns them.
 
+## Email link configuration
+
+Production Supabase Auth must use `https://matchbox-lite.vercel.app` as Site URL
+and allow `https://matchbox-lite.vercel.app/auth/confirm?next=/reset-password`.
+The application supports the unmodified Supabase email templates, including
+Free-plan projects where template editing is unavailable. Code and token-hash
+links are verified on the server; default links carrying session tokens in the
+URL fragment pass through `/auth/callback`, which clears tokens from browser
+history, establishes auth cookies, verifies the user, and opens password setup.
+Expired, reused, incomplete, or rejected links show the invalid-link message and
+require a fresh email. They never fall back to the browser's existing login.
+
+Resending a pending invitation uses the Auth Admin invitation API with the
+existing email. It preserves the account UUID and school/teacher relationships.
+Confirmed accounts use password reset rather than re-invitation.
+
 ## Security boundaries
 
 - The `account-admin` Edge Function requires a valid user JWT and independently
@@ -46,3 +62,6 @@ Admin workflow; disable is the safe lifecycle action.
 ADMIN-only accounts, link conflicts, audit isolation, immediate disabled-user
 RLS denial, stable IDs, service-only RPC access, and last-ADMIN protection. The
 Stage 4A regression test now verifies the intentional multi-teacher link model.
+`node --experimental-strip-types --test tests/email-link.test.mjs` covers default
+invitation and recovery callbacks, token cleanup, verified identity, invalid
+links, and unsafe redirect destinations.
