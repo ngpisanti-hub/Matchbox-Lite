@@ -185,11 +185,11 @@ select set_config('request.jwt.claim.sub', '04000000-0000-0000-0000-000000000003
 select is((select count(*) from public.teachers), 0::bigint, 'non-member sees no teacher data');
 
 reset role;
-select throws_ok(
+select lives_ok(
   $$insert into public.teachers (school_id, teacher_code, first_name_th, last_name_th, profile_id)
     values ('14000000-0000-0000-0000-000000000001', 'T003', 'ครู', 'ซ้ำบัญชี', '04000000-0000-0000-0000-000000000002'),
            ('14000000-0000-0000-0000-000000000001', 'T004', 'ครู', 'ซ้ำบัญชีสอง', '04000000-0000-0000-0000-000000000002')$$,
-  '23505', null, 'one Auth profile cannot link to multiple teachers'
+  'one Auth profile can link to multiple teacher master records'
 );
 
 select * from finish();

@@ -46,7 +46,8 @@ closed or marked inactive.
   years.
 - Teacher records use school-scoped RLS: active school members may read them,
   while only school Admins may create, update, or delete.
-- Teacher profile links are unique.
+- A Teacher master record links to at most one profile. Stage 4C allows one
+  profile to represent multiple Teacher master records.
 
 ## Account-state display
 
@@ -57,7 +58,7 @@ Teacher account state is derived rather than used as authorization data:
 - Active Teacher membership: active account
 - Inactive Teacher membership: disabled account
 
-Account creation and invitation are not redesigned in this stage.
+Account creation and invitation are implemented in Stage 4C.
 
 ## Validation and verification
 

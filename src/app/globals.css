@@ -199,6 +199,11 @@ a {
   background: var(--accent-deep);
 }
 
+.button-danger {
+  background: #fae3df;
+  color: var(--danger);
+}
+
 .button-secondary {
   border: 1px solid var(--line);
   background: var(--surface-strong);
@@ -313,6 +318,13 @@ a {
 .sidebar-account span {
   color: var(--muted);
   font-size: 0.75rem;
+}
+
+.sidebar-account-link {
+  margin-top: 7px;
+  color: var(--accent-deep);
+  font-size: 0.78rem;
+  font-weight: 800;
 }
 
 .sidebar-account form {
@@ -973,6 +985,168 @@ a {
   padding: 38px 20px;
 }
 
+.account-form {
+  margin-top: 22px;
+}
+
+.account-fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.account-fieldset legend {
+  width: 100%;
+  margin-bottom: 9px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.account-fieldset > small {
+  width: 100%;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.account-teacher-list {
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 16px;
+  background: #fbfaf7;
+}
+
+.account-list {
+  display: grid;
+}
+
+.account-card {
+  display: grid;
+  gap: 18px;
+  padding: 22px 24px;
+}
+
+.account-card + .account-card {
+  border-top: 1px solid var(--line);
+}
+
+.account-summary,
+.account-title-row,
+.account-actions {
+  display: flex;
+  align-items: center;
+}
+
+.account-summary {
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.account-title-row {
+  gap: 10px;
+}
+
+.account-title-row h3,
+.account-summary p {
+  margin: 0;
+}
+
+.account-summary p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.account-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.account-tags span {
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.account-dates {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 4px;
+  text-align: right;
+}
+
+.account-dates span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.account-dates strong {
+  font-size: 0.82rem;
+}
+
+.account-actions {
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.account-actions .button {
+  min-height: 40px;
+  font-size: 0.8rem;
+}
+
+.account-edit-details {
+  width: 100%;
+}
+
+.account-edit-details > summary {
+  width: fit-content;
+  list-style: none;
+}
+
+.account-edit-details[open] > summary {
+  margin-bottom: 16px;
+}
+
+.account-edit-panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  background: #fbfaf7;
+}
+
+.status-active {
+  background: #e0f0e7;
+  color: var(--success);
+}
+
+.status-invited {
+  background: #fff0cf;
+  color: #81591a;
+}
+
+.status-disabled {
+  background: #eceae5;
+  color: var(--muted);
+}
+
+.password-panel {
+  width: min(100%, 620px);
+}
+
+.password-form {
+  grid-template-columns: 1fr;
+}
+
 .score-page {
   width: min(1500px, calc(100vw - 370px));
   margin-left: 50%;
@@ -1236,9 +1410,14 @@ a {
   .heading-row,
   .heading-actions,
   .records-heading,
-  .list-controls {
+  .list-controls,
+  .account-summary {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .account-dates {
+    text-align: left;
   }
 
   .list-controls input,
