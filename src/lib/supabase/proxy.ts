@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
 import type { Database } from "@/types/database";
 
-const protectedPrefixes = ["/dashboard", "/admin", "/teacher"];
+const protectedPrefixes = ["/dashboard", "/admin", "/teacher", "/account"];
 const signedOutOnlyPrefixes = ["/login", "/forgot-password"];
 
 function matches(pathname: string, prefixes: string[]) {
