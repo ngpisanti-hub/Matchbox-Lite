@@ -5,6 +5,24 @@ shell. Admins no longer need the Supabase Dashboard for routine user setup.
 
 ## Admin workflow
 
+The account form defaults to creating a copyable setup link without sending an
+email. Email delivery remains optional. Active account cards also provide a
+button to generate a setup link for pending accounts or a recovery link for
+confirmed accounts. Disabled accounts cannot generate links.
+
+Only a school ADMIN can request links through the authenticated Edge Function.
+The server resolves the target email from its stable user ID and checks school
+membership before generating anything. Link generation uses Supabase Auth
+`generateLink`, not its email-sending endpoints, so it does not consume the
+built-in email quota. Share each link privately with its intended owner.
+
+Links are displayed only in the current admin response, with copy/hide controls.
+Tokens are never put in audit records, query parameters, or persistent browser
+storage. `/auth/setup` reads the fragment into memory and removes it from browser
+history, then waits for the recipient's button click before verifying it. Chat
+previews cannot redeem it. Supabase enforces expiry and single use; passwords
+are still selected by the recipient, and school roles/history remain unchanged.
+
 - Invite a new email address and send a secure password-setup link.
 - Link an existing Supabase Auth identity to the school when the email already
   exists outside that school.
@@ -65,3 +83,7 @@ Stage 4A regression test now verifies the intentional multi-teacher link model.
 `node --experimental-strip-types --test tests/email-link.test.mjs` covers default
 invitation and recovery callbacks, token cleanup, verified identity, invalid
 links, and unsafe redirect destinations.
+`node --experimental-strip-types --test tests/manual-account-links.test.mjs`
+covers manual invite/recovery generation, scoped ADMIN authorization, disabled
+and foreign-school targets, stable ID matching, token-free auditing, invalid
+tokens, and verified redemption.

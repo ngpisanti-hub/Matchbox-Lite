@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, import/no-anonymous-default-export */
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
+import { generatePasswordSetupLink } from "./manual-links.ts";
 
 type Role = "ADMIN" | "TEACHER";
 
@@ -14,6 +15,7 @@ type RequestBody = {
   teacherIds?: string[];
   enabled?: boolean;
   redirectTo?: string;
+  delivery?: string;
 };
 
 function json(data: unknown, status = 200) {
@@ -112,7 +114,7 @@ export default {
             .order("teacher_code"),
           ctx.supabaseAdmin
             .from("account_admin_events")
-            .select("id, action, target_user_id, target_email, created_at")
+            .select("id, action, target_user_id, target_email, created_at, details")
             .eq("school_id", schoolId)
             .order("created_at", { ascending: false })
             .limit(20),
@@ -156,6 +158,8 @@ export default {
 
         let user = await findUserByEmail(ctx.supabaseAdmin, email);
         const existingUser = Boolean(user);
+        const manualDelivery = body.delivery === "manual-link";
+        let actionLink: string | undefined;
 
         if (user) {
           const { data: existingMemberships, error } = await ctx.supabaseAdmin
@@ -166,12 +170,18 @@ export default {
           if (error) throw error;
           if (existingMemberships?.length) throw new Error("อีเมลนี้มีบัญชีในโรงเรียนแล้ว");
         } else {
-          const { data, error } = await ctx.supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-            data: { display_name: config.displayName },
-            redirectTo: safeRedirect(body.redirectTo),
-          });
-          if (error || !data.user) throw error ?? new Error("ไม่สามารถสร้างคำเชิญได้");
-          user = data.user;
+          if (manualDelivery) {
+            const generated = await generatePasswordSetupLink(ctx.supabaseAdmin, email, "invite", undefined, config.displayName);
+            user = generated.user;
+            actionLink = generated.actionLink;
+          } else {
+            const { data, error } = await ctx.supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+              data: { display_name: config.displayName },
+              redirectTo: safeRedirect(body.redirectTo),
+            });
+            if (error || !data.user) throw error ?? new Error("ไม่สามารถสร้างคำเชิญได้");
+            user = data.user;
+          }
         }
 
         const { error: applyError } = await ctx.supabaseAdmin.rpc("apply_account_configuration", {
@@ -184,7 +194,7 @@ export default {
           p_actor_user_id: actorUserId,
           p_action: existingUser ? "LINK_EXISTING" : "INVITE",
           p_target_email: email,
-          p_details: { roles: config.roles, teacher_ids: config.teacherIds },
+          p_details: { roles: config.roles, teacher_ids: config.teacherIds, delivery: manualDelivery ? "manual-link" : "email" },
         });
 
         if (applyError) {
@@ -192,7 +202,12 @@ export default {
           throw applyError;
         }
 
-        return json({ success: existingUser ? "เชื่อมบัญชีเดิมแล้ว" : "สร้างบัญชีและส่งคำเชิญแล้ว" });
+        // Existing identities are linked without changing their password. Pending
+        // accounts can generate a fresh setup link from their account card.
+        return json({
+          success: existingUser ? "เชื่อมบัญชีเดิมแล้ว" : manualDelivery ? "สร้างบัญชีแล้ว คัดลอกลิงก์ให้เจ้าของบัญชี" : "สร้างบัญชีและส่งคำเชิญแล้ว",
+          ...(actionLink ? { actionLink } : {}),
+        });
       }
 
       const targetUserId = String(body.targetUserId ?? "");
@@ -209,6 +224,26 @@ export default {
       const { data: authData, error: authLookupError } = await ctx.supabaseAdmin.auth.admin.getUserById(targetUserId);
       if (authLookupError || !authData.user) throw authLookupError ?? new Error("ไม่พบบัญชี Auth");
       const authUser = authData.user;
+
+      if (operation === "generate-setup-link") {
+        if (isBanned(authUser) || !currentMemberships.some((row: any) => row.is_active)) {
+          throw new Error("บัญชีปิดใช้งานอยู่ กรุณาเปิดใช้งานก่อนสร้างลิงก์");
+        }
+        const email = normalizeEmail(authUser.email);
+        if (!email) throw new Error("บัญชีนี้ไม่มีอีเมล");
+        const type = authUser.email_confirmed_at ? "recovery" : "invite";
+        const generated = await generatePasswordSetupLink(ctx.supabaseAdmin, email, type, targetUserId);
+        const { error: eventError } = await ctx.supabaseAdmin.from("account_admin_events").insert({
+          school_id: schoolId,
+          actor_user_id: actorUserId,
+          target_user_id: targetUserId,
+          action: type === "invite" ? "RESEND_INVITE" : "SEND_PASSWORD_RESET",
+          target_email: email,
+          details: { delivery: "manual-link" },
+        });
+        if (eventError) throw new Error("ไม่สามารถบันทึกประวัติสร้างลิงก์ได้ กรุณาลองใหม่");
+        return json({ success: "สร้างลิงก์แล้ว คัดลอกให้เจ้าของบัญชี", actionLink: generated.actionLink });
+      }
 
       if (operation === "update") {
         const email = normalizeEmail(body.email);

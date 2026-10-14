@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { sendAccountEmail, setAccountEnabled } from "./actions";
 import { AccountForm } from "@/components/admin/account-form";
+import { AccountLinkButton } from "@/components/admin/account-link";
 import { invokeAccountAdmin, type AccountAdminData, type AccountStatus } from "@/lib/admin/account-admin";
 import { requireRole } from "@/lib/auth/context";
 
@@ -95,6 +96,7 @@ export default async function AccountsPage({ searchParams }: Props) {
                 </div>
 
                 <div className="account-actions">
+                  {account.status !== "DISABLED" ? <AccountLinkButton accountId={account.id} invited={account.status === "INVITED"} /> : null}
                   <details className="account-edit-details">
                     <summary className="button button-secondary">แก้ไขบัญชี</summary>
                     <div className="account-edit-panel"><AccountForm account={account} teachers={data.teachers} /></div>
@@ -122,7 +124,7 @@ export default async function AccountsPage({ searchParams }: Props) {
       <section className="records-panel">
         <div className="panel-heading records-heading"><div><p className="eyebrow">AUDIT TRAIL</p><h2>กิจกรรมบัญชีล่าสุด</h2></div></div>
         <div className="table-wrap"><table className="data-table"><thead><tr><th>เวลา</th><th>การดำเนินการ</th><th>บัญชี</th></tr></thead><tbody>
-          {data.events.map((event) => <tr key={event.id}><td>{formatDate(event.created_at)}</td><td>{eventLabels[event.action] ?? event.action}</td><td>{accountById.get(event.target_user_id ?? "")?.displayName ?? event.target_email ?? "—"}</td></tr>)}
+          {data.events.map((event) => <tr key={event.id}><td>{formatDate(event.created_at)}</td><td>{event.details?.delivery === "manual-link" ? event.action === "SEND_PASSWORD_RESET" ? "สร้างลิงก์รีเซ็ตรหัสผ่าน" : event.action === "RESEND_INVITE" ? "สร้างลิงก์ตั้งรหัสผ่าน" : "สร้าง/เชื่อมบัญชี (ไม่ส่งอีเมล)" : eventLabels[event.action] ?? event.action}</td><td>{accountById.get(event.target_user_id ?? "")?.displayName ?? event.target_email ?? "—"}</td></tr>)}
         </tbody></table></div>
         {!data.events.length ? <div className="empty-state compact-empty"><p>ยังไม่มีกิจกรรมจัดการบัญชี</p></div> : null}
       </section>

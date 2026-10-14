@@ -34,6 +34,7 @@ export type AccountEvent = {
   target_user_id: string | null;
   target_email: string | null;
   created_at: string;
+  details?: { delivery?: string };
 };
 
 export type AccountAdminData = {
