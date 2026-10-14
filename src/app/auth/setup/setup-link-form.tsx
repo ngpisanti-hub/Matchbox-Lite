@@ -22,11 +22,16 @@ export function SetupLinkForm() {
   async function accept() {
     if (pending) return;
     setPending(true);
-    if (await redeemSetupToken(token.current, createClient().auth)) {
-      token.current = null;
-      window.location.replace("/reset-password");
-    } else {
-      setError("ลิงก์ไม่ถูกต้อง ใช้แล้ว หรือหมดอายุ กรุณาขอลิงก์ใหม่จากผู้ดูแล");
+    try {
+      if (token.current && await redeemSetupToken(token.current, createClient().auth)) {
+        token.current = null;
+        window.location.replace("/reset-password");
+      } else {
+        setError("ลิงก์ไม่ถูกต้อง ใช้แล้ว หรือหมดอายุ กรุณาขอลิงก์ใหม่จากผู้ดูแล");
+        setPending(false);
+      }
+    } catch {
+      setError("ไม่สามารถยืนยันลิงก์ได้ในขณะนี้ กรุณาลองใหม่");
       setPending(false);
     }
   }
