@@ -52,6 +52,43 @@ export async function inviteAccount(formData: FormData) {
   redirect(destination(result.error ? "error" : "success", result.message));
 }
 
+export type AccountLinkState = { success?: string; error?: string; actionLink?: string };
+
+export async function createAccountWithLink(_previous: AccountLinkState, formData: FormData): Promise<AccountLinkState> {
+  const context = await requireRole("ADMIN");
+  try {
+    const result = await invokeAccountAdmin<AccountLinkState>({
+      operation: "invite",
+      schoolId: context.school.id,
+      email: text(formData, "email"),
+      displayName: text(formData, "display_name"),
+      roles: list(formData, "roles"),
+      teacherIds: list(formData, "teacher_ids"),
+      delivery: text(formData, "delivery") === "email" ? "email" : "manual-link",
+      redirectTo: redirectToPasswordSetup(),
+    });
+    revalidatePath("/admin/accounts");
+    return result;
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "ไม่สามารถสร้างบัญชีได้ กรุณาลองใหม่" };
+  }
+}
+
+export async function generateAccountLink(_previous: AccountLinkState, formData: FormData): Promise<AccountLinkState> {
+  const context = await requireRole("ADMIN");
+  try {
+    const result = await invokeAccountAdmin<AccountLinkState>({
+      operation: "generate-setup-link",
+      schoolId: context.school.id,
+      targetUserId: text(formData, "target_user_id"),
+    });
+    revalidatePath("/admin/accounts");
+    return result;
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "ไม่สามารถสร้างลิงก์ได้ กรุณาลองใหม่" };
+  }
+}
+
 export async function updateAccount(formData: FormData) {
   const result = await runAccountAction({
     operation: "update",

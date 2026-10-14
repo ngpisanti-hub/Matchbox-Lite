@@ -40,6 +40,7 @@ export function ForgotPasswordForm() {
       <Link className="text-link" href="/login">
         กลับไปหน้าเข้าสู่ระบบ
       </Link>
+      <p>หากส่งอีเมลไม่ได้ กรุณาติดต่อผู้ดูแลโรงเรียนเพื่อรับลิงก์ตั้งรหัสผ่านเป็นการส่วนตัว</p>
     </form>
   );
 }

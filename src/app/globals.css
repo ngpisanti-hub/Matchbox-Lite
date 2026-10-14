@@ -989,6 +989,11 @@ a {
   margin-top: 22px;
 }
 
+.account-link-control { min-width: 0; flex: 1 1 240px; }
+.account-link-panel { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+.account-link-panel textarea { width: 100%; min-width: 0; resize: vertical; overflow-wrap: anywhere; font: inherit; font-size: 0.8rem; }
+.account-link-panel p { font-size: 0.85rem; }
+
 .account-fieldset {
   display: flex;
   flex-wrap: wrap;
