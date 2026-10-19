@@ -55,6 +55,7 @@ async function perform(
   }
   if (failure) finish(offeringId, "error", failure);
   revalidatePath(pathFor(offeringId));
+  revalidatePath(`/classes/${offeringId}/scores`);
   revalidatePath(`/classes/${offeringId}`);
   finish(offeringId, "success", success);
 }
@@ -101,7 +102,7 @@ export async function saveAssessment(formData: FormData) {
     category_id: value(formData, "category_id", "หมวดคะแนน"),
     title: value(formData, "title", "ชื่องานวัดผล"),
     max_score: positiveNumber(formData, "max_score", "คะแนนเต็ม"),
-    assessment_date: value(formData, "assessment_date", "วันที่วัดผล"),
+    assessment_date: String(formData.get("assessment_date") ?? "").trim() || null,
     sort_order: Number(formData.get("sort_order") ?? 1) || 1,
   };
   await perform(offeringId, id ? "แก้ไขงานวัดผลแล้ว" : "เพิ่มงานวัดผลฉบับร่างแล้ว", () => id

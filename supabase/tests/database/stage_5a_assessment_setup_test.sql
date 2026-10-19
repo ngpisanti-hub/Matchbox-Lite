@@ -48,7 +48,7 @@ values ('c6000000-0000-0000-0000-000000000009', '16000000-0000-0000-0000-0000000
 select has_column('public', 'assessment_categories', 'weight_percent', 'categories have weights');
 select col_not_null('public', 'assessment_categories', 'weight_percent', 'category weight is required');
 select has_column('public', 'assessments', 'assessment_date', 'assessments have dates');
-select col_not_null('public', 'assessments', 'assessment_date', 'assessment date is required');
+select col_is_null('public', 'assessments', 'assessment_date', 'assessment date is optional in Stage 5R');
 select throws_ok(
   $$insert into public.assessments (school_id, course_offering_id, category_id, title, max_score, assessment_date, status)
     values ('16000000-0000-0000-0000-000000000001', 'a6000000-0000-0000-0000-000000000002', 'c6000000-0000-0000-0000-000000000009', 'ผิด', 10, '2026-06-01', 'INVALID')$$,
@@ -137,9 +137,9 @@ select lives_ok(
     values ('d6000000-0000-0000-0000-000000000003', '16000000-0000-0000-0000-000000000001', 'a6000000-0000-0000-0000-000000000002', 'c6000000-0000-0000-0000-000000000003', 'ยังไม่พร้อม', 10, '2026-06-01')$$,
   'draft can be prepared before category weights are complete'
 );
-select throws_ok(
+select lives_ok(
   $$update public.assessments set status = 'ACTIVE' where id = 'd6000000-0000-0000-0000-000000000003'$$,
-  'P0001', null, 'activation requires category weights totaling exactly 100 percent'
+  'Stage 5R permits activation before weights total 100 percent'
 );
 
 select set_config('request.jwt.claim.sub', '06000000-0000-0000-0000-000000000002', true);
@@ -148,9 +148,9 @@ select lives_ok(
     values ('16000000-0000-0000-0000-000000000001', 'a6000000-0000-0000-0000-000000000001', 'd6000000-0000-0000-0000-000000000002', 'b6000000-0000-0000-0000-000000000001', 18, 'SCORED')$$,
   'assigned teacher can create a score fixture'
 );
-select throws_ok(
+select lives_ok(
   $$update public.assessment_categories set weight_percent = 50 where id = 'c6000000-0000-0000-0000-000000000001'$$,
-  'P0001', null, 'category weight is protected after scores exist'
+  'Stage 5R allows weight configuration after entering scores'
 );
 select throws_ok(
   $$update public.assessments set max_score = 25 where id = 'd6000000-0000-0000-0000-000000000002'$$,
