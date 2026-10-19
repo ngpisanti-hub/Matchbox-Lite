@@ -17,7 +17,7 @@ export type AssessmentRecord = {
   categoryName: string;
   title: string;
   maxScore: number;
-  assessmentDate: string;
+  assessmentDate: string | null;
   sortOrder: number;
   status: "DRAFT" | "ACTIVE" | "ARCHIVED";
 };
@@ -60,7 +60,7 @@ export async function loadAssessmentSetup(courseOfferingId: string, schoolId: st
     category_id: string;
     title: string;
     max_score: number;
-    assessment_date: string;
+    assessment_date: string | null;
     sort_order: number;
     status: "DRAFT" | "ACTIVE" | "ARCHIVED";
     assessment_categories: { name: string } | { name: string }[] | null;

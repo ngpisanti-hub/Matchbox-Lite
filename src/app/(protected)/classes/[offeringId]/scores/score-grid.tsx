@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 
+import { parseScoreValue } from "@/lib/academic/score-value";
 import type { RosterStudent } from "@/lib/academic/operations-data";
 import type { SavedScore, ScoreAssessment, ScoreStatus } from "@/lib/academic/score-data";
 
@@ -15,6 +16,7 @@ type Props = {
   assessments: ScoreAssessment[];
   scores: SavedScore[];
   editable: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
 };
 
 const initialActionState: SaveScoreState = { status: "idle", message: "" };
@@ -56,21 +58,19 @@ function parseCell(raw: string, maximum: number): Cell {
   if (!normalized) return emptyCell();
   const special = specialStatuses[normalized.toLocaleLowerCase("th")];
   if (special) return { raw: statusText[special], status: special, score: null, error: null };
-  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) {
-    return { raw, status: "NOT_GRADED", score: null, error: "กรอกคะแนน หรือใช้ ขส / ข / ย / ร" };
+  try {
+    const value = parseScoreValue(normalized, maximum)!;
+    return {raw:normalized,status:value.status,score:value.score,error:null};
+  } catch(error) {
+    return {raw,status:"NOT_GRADED",score:null,error:error instanceof Error?error.message:"ข้อมูลไม่ถูกต้อง"};
   }
-  const score = Number(normalized);
-  if (!Number.isFinite(score) || score < 0 || score > maximum) {
-    return { raw, status: "SCORED", score, error: `คะแนนต้องอยู่ระหว่าง 0–${maximum}` };
-  }
-  return { raw: normalized, status: "SCORED", score, error: null };
 }
 
 function sameCell(left: Cell, right: Cell) {
   return left.status === right.status && left.score === right.score;
 }
 
-export function ScoreGrid({ offeringId, students, assessments, scores, editable }: Props) {
+export function ScoreGrid({ offeringId, students, assessments, scores, editable, onDirtyChange }: Props) {
   const startingCells = useMemo(() => {
     const result: Record<string, Cell> = {};
     for (const score of scores) result[key(score.enrollmentId, score.assessmentId)] = savedCell(score);
@@ -80,14 +80,26 @@ export function ScoreGrid({ offeringId, students, assessments, scores, editable 
   const [baseline, setBaseline] = useState<Record<string, Cell>>(startingCells);
   const [filter, setFilter] = useState<"ALL" | "UNRESOLVED">("ALL");
   const [actionState, formAction, pending] = useActionState(saveScoreGrid, initialActionState);
+  const submittedCells = useRef<Record<string, Cell>>(startingCells);
   const lastSavedAt = useRef<string | undefined>(undefined);
 
   const dirtyKeys = useMemo(() => students.flatMap((student) => assessments.flatMap((assessment) => {
     const cellKey = key(student.enrollmentId, assessment.id);
     const current = cells[cellKey] ?? emptyCell();
     const original = baseline[cellKey] ?? emptyCell();
-    return sameCell(current, original) ? [] : [cellKey];
+    return !current.error && sameCell(current, original) ? [] : [cellKey];
   })), [assessments, baseline, cells, students]);
+
+  useEffect(() => { onDirtyChange?.(dirtyKeys.length > 0); }, [dirtyKeys.length, onDirtyChange]);
+
+  const [lastStartingCells, setLastStartingCells] = useState(startingCells);
+  if (lastStartingCells !== startingCells) {
+    setLastStartingCells(startingCells);
+    if (!dirtyKeys.length) {
+      setCells(startingCells);
+      setBaseline(startingCells);
+    }
+  }
 
   const invalidCount = useMemo(() => Object.values(cells).filter((cell) => cell.error).length, [cells]);
   const unresolvedStudents = useMemo(() => new Set(students.filter((student) => assessments.some((assessment) => {
@@ -110,7 +122,7 @@ export function ScoreGrid({ offeringId, students, assessments, scores, editable 
   useEffect(() => {
     if (actionState.status === "success" && actionState.savedAt && actionState.savedAt !== lastSavedAt.current) {
       lastSavedAt.current = actionState.savedAt;
-      setBaseline(cells);
+      setBaseline(submittedCells.current);
     }
   }, [actionState, cells]);
 
@@ -157,7 +169,7 @@ export function ScoreGrid({ offeringId, students, assessments, scores, editable 
   }
 
   return (
-    <form action={formAction} className="score-workspace">
+    <form action={formAction} onSubmit={() => { submittedCells.current = cells; }} className="score-workspace">
       <input name="course_offering_id" type="hidden" value={offeringId} />
       <input name="entries" type="hidden" value={JSON.stringify(entries)} />
 

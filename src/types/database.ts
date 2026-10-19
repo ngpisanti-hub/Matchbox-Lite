@@ -14,6 +14,13 @@ export type Database = {
   }
   public: {
     Tables: {
+      score_templates: {
+        Row: { id: string; school_id: string; course_offering_id: string; created_by: string; manifest: Json; created_at: string }
+        Insert: { id?: string; school_id: string; course_offering_id: string; created_by?: string; manifest: Json; created_at?: string }
+        Update: { manifest?: Json }
+        Relationships: []
+      }
+
       academic_years: {
         Row: {
           created_at: string
@@ -101,7 +108,7 @@ export type Database = {
       }
       assessments: {
         Row: {
-          assessment_date: string
+          assessment_date: string | null
           category_id: string | null
           course_offering_id: string
           created_at: string
@@ -114,7 +121,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          assessment_date: string
+          assessment_date: string | null
           category_id?: string | null
           course_offering_id: string
           created_at?: string
@@ -127,7 +134,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          assessment_date?: string
+          assessment_date?: string | null
           category_id?: string | null
           course_offering_id?: string
           created_at?: string
@@ -1133,6 +1140,10 @@ export type Database = {
       }
     }
     Functions: {
+      ensure_classwork_category: { Args: { p_course_offering_id: string }; Returns: string }
+      quick_add_assessment: { Args: { p_course_offering_id: string; p_category_id: string; p_title: string; p_max_score: number }; Returns: string }
+      import_score_cells: { Args: { p_course_offering_id: string; p_entries: Json }; Returns: number }
+
       can_edit_course: {
         Args: { p_course_offering_id: string }
         Returns: boolean

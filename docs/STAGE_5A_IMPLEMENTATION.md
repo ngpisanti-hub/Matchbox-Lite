@@ -1,6 +1,6 @@
 # Stage 5A — Assessment Setup
 
-Status: implemented in the development database and application source.
+Status: implemented. Stage 5R supersedes the activation weight gate and required-date rules below: weights gate finalization only, dates are optional, and weights remain configurable after scores. See [Stage 5R](STAGE_5R_IMPLEMENTATION.md).
 
 ## Scope
 
