@@ -42,14 +42,18 @@ values
   ('61000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', 'A001', 'นักเรียน', 'หนึ่ง'),
   ('61000000-0000-0000-0000-000000000002', '11000000-0000-0000-0000-000000000002', 'B001', 'นักเรียน', 'สอง');
 
-insert into public.enrollments (id, school_id, student_id, academic_year_id, section_id)
-values ('71000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000001', '21000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001');
+insert into public.enrollments (id, school_id, student_id, academic_year_id, section_id, enrolled_on)
+values ('71000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000001', '21000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', '2026-05-01');
 
 insert into public.subjects (id, school_id, subject_code, name_th)
 values ('81000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', 'RLS101', 'วิชาทดสอบ');
 
-insert into public.course_offerings (id, school_id, term_id, subject_id, section_id, teacher_user_id)
-values ('91000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000001', '81000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', '01000000-0000-0000-0000-000000000002');
+insert into public.teachers(id,school_id,teacher_code,first_name_th,last_name_th,profile_id) values('c1000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000001','T001','ครู','ทดสอบ','01000000-0000-0000-0000-000000000002');
+
+insert into public.course_offerings (id, school_id, term_id, subject_id, section_id, teacher_id, teacher_user_id)
+values ('91000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000001', '81000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', 'c1000000-0000-0000-0000-000000000001', '01000000-0000-0000-0000-000000000002');
+
+insert into public.assessment_categories(id,school_id,course_offering_id,name,weight_percent) values('d1000000-0000-0000-0000-000000000001','11000000-0000-0000-0000-000000000001','91000000-0000-0000-0000-000000000001','คะแนนรวม',100);
 
 insert into public.course_enrollments (id, school_id, course_offering_id, enrollment_id)
 values ('a1000000-0000-0000-0000-000000000001', '11000000-0000-0000-0000-000000000001', '91000000-0000-0000-0000-000000000001', '71000000-0000-0000-0000-000000000001');
@@ -63,8 +67,8 @@ select is((select count(*) from public.course_offerings), 1::bigint, 'teacher se
 select is((select count(*) from public.students), 1::bigint, 'teacher sees only assigned students');
 select is((select count(*) from public.profiles), 2::bigint, 'teacher sees only profiles in their school');
 select lives_ok(
-  $$insert into public.assessments (school_id, course_offering_id, title, max_score)
-    values ('11000000-0000-0000-0000-000000000001', '91000000-0000-0000-0000-000000000001', 'งานครู', 10)$$,
+  $$insert into public.assessments (school_id, course_offering_id, category_id, title, max_score)
+    values ('11000000-0000-0000-0000-000000000001', '91000000-0000-0000-0000-000000000001', 'd1000000-0000-0000-0000-000000000001', 'งานครู', 10)$$,
   'teacher can add an assessment to an editable assigned course'
 );
 select throws_ok(
@@ -118,8 +122,8 @@ select is((select count(*) from public.students), 0::bigint, 'inactive teacher s
 
 reset role;
 select throws_ok(
-  $$insert into public.enrollments (school_id, student_id, academic_year_id, section_id)
-    values ('11000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000002', '21000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001')$$,
+  $$insert into public.enrollments (school_id, student_id, academic_year_id, section_id, enrolled_on)
+    values ('11000000-0000-0000-0000-000000000001', '61000000-0000-0000-0000-000000000002', '21000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', '2026-05-01')$$,
   '23503', null, 'cross-school foreign keys reject mixed-school records'
 );
 

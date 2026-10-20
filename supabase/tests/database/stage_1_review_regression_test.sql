@@ -56,27 +56,33 @@ values ('50000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000
 insert into public.students (id, school_id, student_code, first_name_th, last_name_th)
 values ('60000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'S001', 'สมชาย', 'ทดสอบ');
 
-insert into public.enrollments (id, school_id, student_id, academic_year_id, section_id)
-values ('70000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001');
+insert into public.enrollments (id, school_id, student_id, academic_year_id, section_id, enrolled_on)
+values ('70000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', '2026-05-01');
 
 insert into public.subjects (id, school_id, subject_code, name_th)
 values ('80000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'MATH101', 'คณิตศาสตร์');
 
-insert into public.course_offerings (id, school_id, term_id, subject_id, section_id, teacher_user_id)
-values ('90000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '80000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002');
+insert into public.teachers(id,school_id,teacher_code,first_name_th,last_name_th,profile_id) values('c0000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','T001','ครู','ทดสอบ','00000000-0000-0000-0000-000000000002');
+
+insert into public.course_offerings (id, school_id, term_id, subject_id, section_id, teacher_id, teacher_user_id)
+values ('90000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '80000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002');
+
+insert into public.assessment_categories(id,school_id,course_offering_id,name,weight_percent) values('d0000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000001','คะแนนรวม',100);
 
 insert into public.course_enrollments (id, school_id, course_offering_id, enrollment_id, attendance_percentage)
 values ('a0000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000001', '70000000-0000-0000-0000-000000000001', 70);
 
-insert into public.assessments (id, school_id, course_offering_id, title, max_score)
-values ('b0000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000001', 'ปลายภาค', 100);
+insert into public.assessments (id, school_id, course_offering_id, category_id, title, max_score)
+values ('b0000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000001', 'ปลายภาค', 100);
+
+update public.assessments set status='ACTIVE' where id='b0000000-0000-0000-0000-000000000001';
 
 insert into public.student_scores (school_id, course_offering_id, assessment_id, course_enrollment_id, score, score_status)
 values ('10000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 85, 'SCORED');
 
 select throws_ok(
   $$update public.assessments set max_score = 80 where id = 'b0000000-0000-0000-0000-000000000001'$$,
-  'P0001', 'Assessment maximum cannot be lower than an existing score',
+  'P0001', 'Scored assessments cannot change category or maximum score',
   'assessment maximum cannot be reduced below an existing score'
 );
 

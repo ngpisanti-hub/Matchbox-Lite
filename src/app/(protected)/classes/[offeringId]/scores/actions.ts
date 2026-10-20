@@ -73,6 +73,7 @@ export async function saveScoreGrid(_previous: SaveScoreState, formData: FormDat
   if (error) return { status: "error", message: errorMessage(error.message) };
 
   revalidatePath(`/classes/${offeringId}/scores`);
+  revalidatePath(`/classes/${offeringId}/results`);
   revalidatePath(`/classes/${offeringId}`);
   return {
     status: "success",

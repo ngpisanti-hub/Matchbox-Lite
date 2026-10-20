@@ -56,6 +56,7 @@ async function perform(
   if (failure) finish(offeringId, "error", failure);
   revalidatePath(pathFor(offeringId));
   revalidatePath(`/classes/${offeringId}/scores`);
+  revalidatePath(`/classes/${offeringId}/results`);
   revalidatePath(`/classes/${offeringId}`);
   finish(offeringId, "success", success);
 }
