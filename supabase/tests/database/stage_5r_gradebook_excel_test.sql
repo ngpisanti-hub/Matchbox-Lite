@@ -93,7 +93,15 @@ select set_config('request.jwt.claim.sub','07000000-0000-4000-8000-000000000004'
 select is((select count(*)::int from public.score_templates),0,'cross-school actors cannot read templates');
 select throws_ok($$select public.ensure_classwork_category('a7000000-0000-4000-8000-000000000001')$$,'P0001',null,'cross-school actors cannot initialize setup');
 reset role;
+-- Resolve the readiness of this synthetic class before testing frozen writes.
+select set_config('request.jwt.claim.sub','07000000-0000-4000-8000-000000000002',true);
+update public.assessment_categories set weight_percent=100 where id='c7000000-0000-4000-8000-000000000001';
+select public.save_score_grid('a7000000-0000-4000-8000-000000000001',
+(select jsonb_agg(jsonb_build_object('enrollment_id',e.id,'assessment_id',a.id,'score_status','SCORED','score',0))
+from public.enrollments e cross join public.assessments a where e.id='97000000-0000-4000-8000-000000000001'
+and a.course_offering_id='a7000000-0000-4000-8000-000000000001' and a.status='ACTIVE'));
 update public.gradebooks set status='SUBMITTED' where course_offering_id='a7000000-0000-4000-8000-000000000001';
+update public.assessment_categories set weight_percent=80 where id='c7000000-0000-4000-8000-000000000001';
 select throws_ok($$update public.gradebooks set status='FINALIZED' where course_offering_id='a7000000-0000-4000-8000-000000000001'$$,'P0001',null,'finalization requires exactly 100 percent weights');
 update public.gradebooks set status='LOCKED' where course_offering_id='a7000000-0000-4000-8000-000000000001';
 set local role authenticated;

@@ -34,6 +34,8 @@ export default async function AdminPage() {
 
       <Link className="module-card module-card-active" href="/admin/accounts"><span className="module-icon" aria-hidden="true">4C</span><div><h2>จัดการบัญชีผู้ใช้</h2><p>เชิญผู้ใช้ กำหนดบทบาท เชื่อมข้อมูลครู และปิดใช้งานบัญชีอย่างปลอดภัย</p></div><span className="card-arrow" aria-hidden="true">→</span></Link>
 
+      <Link className="module-card module-card-active" href="/admin/settings/grading-policy"><span className="module-icon">5C</span><div><h2>นโยบายการให้เกรด</h2><p>ตรวจผลกระทบและกำหนดการปัดคะแนนตามปีการศึกษา</p></div></Link>
+
       <section className="setup-module-grid" aria-label="หมวดข้อมูลพื้นฐาน">
         {setupModuleKeys.map((key) => {
           const moduleConfig = setupModules[key];

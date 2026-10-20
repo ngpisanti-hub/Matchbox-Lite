@@ -14,6 +14,13 @@ export type Database = {
   }
   public: {
     Tables: {
+      grading_policies: {
+        Row: { id: string; school_id: string; academic_year_id: string; version: number; rounding_enabled: boolean; decimal_places: number; rounding_mode: "ROUND_HALF_UP"; created_by: string | null; created_at: string }
+        Insert: { school_id: string; academic_year_id: string; version: number; rounding_enabled?: boolean; decimal_places?: number; created_by?: string | null }
+        Update: never
+        Relationships: []
+      }
+
       score_templates: {
         Row: { id: string; school_id: string; course_offering_id: string; created_by: string; manifest: Json; created_at: string }
         Insert: { id?: string; school_id: string; course_offering_id: string; created_by?: string; manifest: Json; created_at?: string }
@@ -479,6 +486,8 @@ export type Database = {
           created_at: string
           grade_value: number | null
           id: string
+          raw_score: number | null
+          grading_policy_id: string | null
           normalized_score: number | null
           school_id: string
           special_result: string | null
@@ -492,6 +501,8 @@ export type Database = {
           created_at?: string
           grade_value?: number | null
           id?: string
+          raw_score?: number | null
+          grading_policy_id?: string | null
           normalized_score?: number | null
           school_id: string
           special_result?: string | null
@@ -505,6 +516,8 @@ export type Database = {
           created_at?: string
           grade_value?: number | null
           id?: string
+          raw_score?: number | null
+          grading_policy_id?: string | null
           normalized_score?: number | null
           school_id?: string
           special_result?: string | null
@@ -1140,6 +1153,10 @@ export type Database = {
       }
     }
     Functions: {
+      review_course_results: { Args: { p_course_offering_id: string }; Returns: Json }
+      preview_grading_policy: { Args: { p_academic_year_id: string; p_rounding_enabled: boolean; p_decimal_places: number }; Returns: Json }
+      save_grading_policy: { Args: { p_academic_year_id: string; p_rounding_enabled: boolean; p_decimal_places: number; p_fingerprint: string; p_acknowledge: boolean }; Returns: string }
+
       ensure_classwork_category: { Args: { p_course_offering_id: string }; Returns: string }
       quick_add_assessment: { Args: { p_course_offering_id: string; p_category_id: string; p_title: string; p_max_score: number }; Returns: string }
       import_score_cells: { Args: { p_course_offering_id: string; p_entries: Json }; Returns: number }

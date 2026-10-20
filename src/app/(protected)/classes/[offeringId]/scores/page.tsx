@@ -56,6 +56,7 @@ export default async function ScoreEntryPage({
           {editable ? "แก้ไขได้" : "ดูอย่างเดียว"}
         </span>
       </section>
+      <Link className="button button-secondary" href={`/classes/${offeringId}/results`}>ตรวจผลการเรียน</Link>
       <GradebookTools
         offeringId={offeringId}
         categories={setup.categories}

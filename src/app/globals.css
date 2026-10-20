@@ -1514,3 +1514,9 @@ a {
 .import-preview details { max-height:340px; overflow:auto; }
 .conflict-confirm { display:flex; align-items:start; gap:.6rem; }
 .conflict-confirm input { width:auto; }
+
+.policy-fields { border:0; padding:0; margin:0; display:grid; gap:1rem; }
+.policy-fields > .field { max-width:300px; }
+.result-table td { vertical-align:top; }
+.result-table td small { display:block; color:var(--muted); }
+.result-table details { max-width:360px; overflow-wrap:anywhere; }

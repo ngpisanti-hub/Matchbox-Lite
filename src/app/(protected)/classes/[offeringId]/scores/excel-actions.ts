@@ -85,6 +85,7 @@ export async function processExcel(
           "ข้อมูลหรือสถานะเปลี่ยนแปลงระหว่างบันทึก กรุณาแสดงตัวอย่างใหม่ก่อนยืนยัน",
       };
     revalidatePath(`/classes/${offeringId}/scores`);
+  revalidatePath(`/classes/${offeringId}/results`);
     return {
       done: true,
       message: `นำเข้า ${saved.data} ช่องแล้ว · ข้าม ${preview.skipped} รายการ · ไม่เปลี่ยน ${preview.unchanged} ช่อง`,

@@ -62,6 +62,7 @@ export async function changeSetup(
       if (result.error) throw result.error;
     } else throw new Error("คำสั่งไม่ถูกต้อง");
     revalidatePath(`/classes/${offering}/scores`);
+  revalidatePath(`/classes/${offering}/results`);
     revalidatePath(`/classes/${offering}/assessments`);
     return {
       message:

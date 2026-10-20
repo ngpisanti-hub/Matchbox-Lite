@@ -107,6 +107,14 @@ select lives_ok(
   'admin can save scores'
 );
 reset role;
+-- Stage 5C requires readiness before a submitted fixture can exist. Preserve
+-- the three stored cells and sum while resolving Incomplete and the blank.
+update public.student_scores set score=0,score_status='SCORED' where score_status='INCOMPLETE';
+insert into public.student_scores(school_id,course_offering_id,assessment_id,course_enrollment_id,score_status)
+  select ce.school_id,ce.course_offering_id,a.id,ce.id,'EXEMPT' from public.course_enrollments ce
+join public.assessments a on a.course_offering_id=ce.course_offering_id and a.status='ACTIVE'
+where ce.course_offering_id='a7000000-0000-4000-8000-000000000001'
+and not exists(select 1 from public.student_scores ss where ss.course_enrollment_id=ce.id and ss.assessment_id=a.id);
 update public.gradebooks set status = 'SUBMITTED' where course_offering_id = 'a7000000-0000-4000-8000-000000000001';
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '07000000-0000-4000-8000-000000000001', true);
@@ -116,7 +124,7 @@ select throws_ok(
 );
 
 select set_config('request.jwt.claim.sub', '07000000-0000-4000-8000-000000000002', true);
-select is((select count(*)::integer from public.student_scores), 3, 'assigned teacher can still read submitted scores');
+select is((select count(*)::integer from public.student_scores), 4, 'assigned teacher can still read submitted scores');
 select lives_ok(
   $$update public.student_scores set score = 11 where score_status = 'SCORED'$$,
   'RLS safely filters direct score changes after submission'
